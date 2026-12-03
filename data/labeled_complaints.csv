@@ -1,0 +1,67 @@
+text,true_category,true_priority
+bathroom ki pipe se paani leak ho raha hai,plumbing,high
+water is leaking from the ceiling of my bedroom,plumbing,high
+kitchen tap is dripping since two days,plumbing,low
+drain is blocked and water is overflowing in the balcony,plumbing,high
+no water supply in our flat since morning,water_supply,high
+paani nahi aa raha 5th floor pe,water_supply,high
+toilet flush is not working properly,plumbing,medium
+water tank is overflowing on the terrace,water_supply,medium
+pipe burst in the parking area and the floor is flooded,plumbing,urgent
+geyser pipe is leaking in the bathroom,plumbing,medium
+sparks coming from the switch board in my hall,electrical,urgent
+corridor lights on 3rd floor are not working,electrical,medium
+bijli ka wire khula hua hai staircase me,electrical,urgent
+power cut only in our flat while others have electricity,electrical,high
+street light near the gate is not working,electrical,medium
+fan in the community hall is making a loud noise and not working,electrical,low
+MCB keeps tripping every time I switch on the AC,electrical,medium
+meter room door is open and wires are hanging,electrical,urgent
+basement lights are flickering,electrical,low
+generator did not start during the power cut,electrical,high
+lift me 3 log fase hue hain,lift,urgent
+lift is not working in tower B,lift,high
+lift ka light kharab hai,lift,low
+elevator makes a strange grinding sound,lift,medium
+lift door is not closing properly,lift,high
+lift keeps stopping between floors,lift,high
+someone is stuck in the lift please help,lift,urgent
+lift button panel is broken on the 2nd floor,lift,low
+lift is very slow in the morning,lift,low
+lift ka dhakka jor se lagta hai,lift,medium
+stranger is roaming near the children's park,security,high
+guard is sleeping at the main gate at night,security,medium
+my cycle was stolen from the parking,security,high
+unknown people entered the building without any entry,security,high
+CCTV camera near block C is not working,security,medium
+gate ka lock toot gaya hai,security,high
+security guard did not check the delivery person,security,low
+someone tried to break into flat 402,security,urgent
+visitor register is not being maintained at the gate,security,low
+suspicious man was taking photos of the building,security,high
+garbage has not been collected for 3 days,cleaning,medium
+kachra 3 din se nahi uthaya gaya,cleaning,medium
+staircase is very dirty and nobody cleans it,cleaning,low
+dustbin near block A is overflowing and smells bad,cleaning,medium
+swimming pool water is green and dirty,cleaning,medium
+there are cockroaches and rats near the garbage area,cleaning,high
+leaves and dust piled up in the garden for weeks,cleaning,low
+safai wala roz nahi aata,cleaning,low
+someone has parked a car in my reserved parking slot,parking,medium
+car blocking the entrance of the society,parking,high
+my parking slot is occupied by a visitor vehicle,parking,medium
+bikes are parked in the fire exit lane,parking,high
+gaadi mere gate ke saamne khadi hai,parking,medium
+no visitor parking available at all,parking,low
+neighbour is playing loud music at midnight,noise,medium
+upar wale flat me raat ko shor hota hai,noise,medium
+construction noise in the building from 7 am daily,noise,medium
+children are shouting and playing in the corridor at night,noise,low
+party noise from the terrace after 11 pm,noise,medium
+dogs barking continuously at night in block D,noise,low
+want to know the date of the next society meeting,other,low
+please update my contact number in the records,other,low
+suggestion to add benches in the garden,other,low
+mujhe NOC chahiye flat transfer ke liye,other,low
+logon ke bich me jhagda ho raha hai,other,medium
+jute chapal ke liye request hai koi ne chori kar liye,other,low

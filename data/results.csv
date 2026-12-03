@@ -1,0 +1,67 @@
+text,true_category,true_priority,llm_category,llm_priority,rule_category,rule_priority
+bathroom ki pipe se paani leak ho raha hai,plumbing,high,ERROR,ERROR,plumbing,medium
+water is leaking from the ceiling of my bedroom,plumbing,high,ERROR,ERROR,plumbing,medium
+kitchen tap is dripping since two days,plumbing,low,ERROR,ERROR,plumbing,medium
+drain is blocked and water is overflowing in the balcony,plumbing,high,ERROR,ERROR,plumbing,medium
+no water supply in our flat since morning,plumbing,high,ERROR,ERROR,plumbing,medium
+paani nahi aa raha 5th floor pe,plumbing,high,ERROR,ERROR,plumbing,medium
+toilet flush is not working properly,plumbing,medium,ERROR,ERROR,other,medium
+water tank is overflowing on the terrace,plumbing,medium,ERROR,ERROR,plumbing,medium
+pipe burst in the parking area and the floor is flooded,plumbing,urgent,ERROR,ERROR,plumbing,urgent
+geyser pipe is leaking in the bathroom,plumbing,medium,ERROR,ERROR,plumbing,medium
+sparks coming from the switch board in my hall,electrical,urgent,ERROR,ERROR,electrical,urgent
+corridor lights on 3rd floor are not working,electrical,medium,ERROR,ERROR,electrical,medium
+bijli ka wire khula hua hai staircase me,electrical,urgent,ERROR,ERROR,electrical,medium
+power cut only in our flat while others have electricity,electrical,high,ERROR,ERROR,electrical,medium
+street light near the gate is not working,electrical,medium,ERROR,ERROR,electrical,medium
+fan in the community hall is making a loud noise and not working,electrical,low,ERROR,ERROR,noise,medium
+MCB keeps tripping every time I switch on the AC,electrical,medium,ERROR,ERROR,other,medium
+meter room door is open and wires are hanging,electrical,urgent,ERROR,ERROR,electrical,medium
+basement lights are flickering,electrical,low,ERROR,ERROR,electrical,medium
+generator did not start during the power cut,electrical,high,ERROR,ERROR,electrical,medium
+lift me 3 log fase hue hain,lift,urgent,ERROR,ERROR,lift,medium
+lift is not working in tower B,lift,high,ERROR,ERROR,lift,medium
+lift ka light kharab hai,lift,low,ERROR,ERROR,electrical,medium
+elevator makes a strange grinding sound,lift,medium,ERROR,ERROR,lift,medium
+lift door is not closing properly,lift,high,ERROR,ERROR,lift,medium
+lift keeps stopping between floors,lift,high,ERROR,ERROR,lift,medium
+someone is stuck in the lift please help,lift,urgent,ERROR,ERROR,lift,urgent
+lift button panel is broken on the 2nd floor,lift,low,ERROR,ERROR,lift,medium
+lift is very slow in the morning,lift,low,ERROR,ERROR,lift,medium
+lift ka dhakka jor se lagta hai,lift,medium,ERROR,ERROR,lift,medium
+stranger is roaming near the children's park,security,high,ERROR,ERROR,security,medium
+guard is sleeping at the main gate at night,security,medium,ERROR,ERROR,security,medium
+my cycle was stolen from the parking,security,high,ERROR,ERROR,parking,medium
+unknown people entered the building without any entry,security,high,ERROR,ERROR,other,medium
+CCTV camera near block C is not working,security,medium,ERROR,ERROR,other,medium
+gate ka lock toot gaya hai,security,high,ERROR,ERROR,security,medium
+security guard did not check the delivery person,security,low,ERROR,ERROR,security,medium
+someone tried to break into flat 402,security,urgent,ERROR,ERROR,other,medium
+visitor register is not being maintained at the gate,security,low,ERROR,ERROR,security,medium
+suspicious man was taking photos of the building,security,high,ERROR,ERROR,other,medium
+garbage has not been collected for 3 days,cleaning,medium,ERROR,ERROR,cleaning,medium
+kachra 3 din se nahi uthaya gaya,cleaning,medium,ERROR,ERROR,cleaning,medium
+staircase is very dirty and nobody cleans it,cleaning,low,ERROR,ERROR,cleaning,medium
+dustbin near block A is overflowing and smells bad,cleaning,medium,ERROR,ERROR,other,medium
+swimming pool water is green and dirty,cleaning,medium,ERROR,ERROR,plumbing,medium
+there are cockroaches and rats near the garbage area,cleaning,high,ERROR,ERROR,cleaning,medium
+leaves and dust piled up in the garden for weeks,cleaning,low,ERROR,ERROR,other,medium
+safai wala roz nahi aata,cleaning,low,ERROR,ERROR,other,medium
+someone has parked a car in my reserved parking slot,parking,medium,ERROR,ERROR,parking,medium
+car blocking the entrance of the society,parking,high,ERROR,ERROR,other,medium
+my parking slot is occupied by a visitor vehicle,parking,medium,ERROR,ERROR,parking,medium
+bikes are parked in the fire exit lane,parking,high,ERROR,ERROR,other,urgent
+gaadi mere gate ke saamne khadi hai,parking,medium,ERROR,ERROR,security,medium
+no visitor parking available at all,parking,low,ERROR,ERROR,parking,medium
+neighbour is playing loud music at midnight,noise,medium,ERROR,ERROR,noise,medium
+upar wale flat me raat ko shor hota hai,noise,medium,ERROR,ERROR,noise,medium
+construction noise in the building from 7 am daily,noise,medium,ERROR,ERROR,noise,medium
+children are shouting and playing in the corridor at night,noise,low,ERROR,ERROR,other,medium
+party noise from the terrace after 11 pm,noise,medium,ERROR,ERROR,noise,medium
+dogs barking continuously at night in block D,noise,low,ERROR,ERROR,other,medium
+want to know the date of the next society meeting,other,low,ERROR,ERROR,other,medium
+please update my contact number in the records,other,low,ERROR,ERROR,other,medium
+suggestion to add benches in the garden,other,low,ERROR,ERROR,other,medium
+mujhe NOC chahiye flat transfer ke liye,other,low,ERROR,ERROR,other,medium
+logon ke bich me jhagda ho raha hai,other,medium,ERROR,ERROR,other,medium
+jute chapal ke liye request hai koi ne chori kar liye,other,low,ERROR,ERROR,other,medium

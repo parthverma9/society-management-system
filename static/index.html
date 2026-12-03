@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Society Helpdesk</title>
+<style>
+:root {
+  --bg: #f4f6f9; --card: #ffffff; --text: #1d2430; --muted: #5d6878; --border: #dde1e7;
+  --accent: #2457d6; --accent-text: #ffffff; --soft: #eef2fb;
+  --ok: #1b7f4b; --warn: #a35f00; --bad: #b42318;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12151a; --card: #1b2028; --text: #e8ecf1; --muted: #9aa6b6; --border: #2c3440;
+    --accent: #6c9bff; --accent-text: #0d1320; --soft: #222a38;
+    --ok: #4cc38a; --warn: #f0b24d; --bad: #ff7b72;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+       background: var(--bg); color: var(--text); line-height: 1.5; }
+header { padding: 20px 16px 8px; max-width: 760px; margin: 0 auto; display: flex;
+         justify-content: space-between; align-items: flex-start; gap: 12px; }
+header h1 { margin: 0; font-size: 1.4rem; }
+header p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+nav { display: flex; gap: 6px; max-width: 760px; margin: 12px auto 0; padding: 0 16px; overflow-x: auto; }
+nav button { flex: 1 0 auto; padding: 9px 14px; border: 1px solid var(--border); background: var(--card);
+             color: var(--text); border-radius: 8px; font-size: .9rem; cursor: pointer; white-space: nowrap; }
+nav button.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+main { max-width: 760px; margin: 14px auto 40px; padding: 0 16px; }
+section { display: none; }
+section.active { display: block; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+label { display: block; font-size: .85rem; color: var(--muted); margin: 10px 0 4px; }
+input, textarea, select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px;
+                          background: var(--bg); color: var(--text); font: inherit; }
+textarea { min-height: 90px; resize: vertical; }
+.btn { margin-top: 14px; padding: 10px 18px; border: 0; border-radius: 8px; background: var(--accent);
+       color: var(--accent-text); font: inherit; font-weight: 600; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+.btn.small { margin-top: 0; padding: 6px 12px; font-size: .85rem; }
+.btn:disabled { opacity: .6; cursor: wait; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.muted { color: var(--muted); font-size: .85rem; }
+.error { color: var(--bad); margin-top: 10px; }
+.ok { color: var(--ok); margin-top: 10px; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.badge { padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600;
+         background: var(--soft); border: 1px solid var(--border); }
+.badge[data-level="urgent"], .badge[data-level="high"] { color: var(--bad); }
+.badge[data-level="medium"] { color: var(--warn); }
+.badge[data-level="low"] { color: var(--ok); }
+.kv { margin: 4px 0; font-size: .92rem; }
+.kv b { color: var(--muted); font-weight: 600; }
+.chat { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.bubble { max-width: 88%; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); }
+.bubble.me { align-self: flex-end; background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.bubble.refused { border-color: var(--warn); }
+details { margin-top: 8px; font-size: .82rem; color: var(--muted); }
+.bar { height: 10px; border-radius: 6px; background: var(--soft); border: 1px solid var(--border); overflow: hidden; margin: 8px 0; }
+.bar > div { height: 100%; background: var(--accent); }
+.notice-box { font-size: .82rem; color: var(--muted); background: var(--soft); border: 1px solid var(--border);
+          padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; }
+.body-text { white-space: pre-wrap; margin: 6px 0; }
+.who { text-align: right; font-size: .85rem; color: var(--muted); }
+#login { max-width: 420px; margin: 60px auto; padding: 0 16px; }
+#login h1 { margin: 0 0 4px; font-size: 1.5rem; }
+.inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <h1>Society Helpdesk</h1>
+  <p class="muted">Log in with your registered phone number.</p>
+  <div class="card">
+    <form id="otp-request-form">
+      <label for="phone">Phone number</label>
+      <input id="phone" type="tel" inputmode="numeric" placeholder="10-digit mobile number" required autocomplete="tel">
+      <button class="btn" type="submit">Send OTP</button>
+    </form>
+    <form id="otp-verify-form" hidden>
+      <label for="otp">Enter the 6-digit OTP</label>
+      <input id="otp" inputmode="numeric" maxlength="6" placeholder="123456" required autocomplete="one-time-code">
+      <button class="btn" type="submit">Log in</button>
+    </form>
+    <div id="dev-hint" class="muted" hidden></div>
+    <div id="login-msg" class="error"></div>
+  </div>
+  <p class="muted">Your phone number must be added by the secretary first.</p>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+<header>
+  <div>
+    <h1>Society Helpdesk</h1>
+    <p>Report issues, read notices, and ask about society rules.</p>
+  </div>
+  <div class="who">
+    <div id="who-name"></div>
+    <button id="logout" class="btn ghost small" type="button">Log out</button>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="report" data-roles="admin,resident">Report an issue</button>
+  <button data-tab="complaints" data-roles="admin,resident" id="complaints-btn">Complaints</button>
+  <button data-tab="notices" data-roles="admin,resident,guard">Notices</button>
+  <button data-tab="ask" data-roles="admin,resident,guard">Ask the rules</button>
+  <button data-tab="risk" data-roles="admin">Dues risk</button>
+  <button data-tab="people" data-roles="admin">People</button>
+</nav>
+
+<main>
+  <!-- REPORT -->
+  <section id="tab-report">
+    <div class="card">
+      <form id="complaint-form">
+        <div id="flat-group">
+          <label for="flat">Flat number</label>
+          <input id="flat" placeholder="e.g. A-101">
+        </div>
+        <div id="flat-fixed" class="muted" hidden></div>
+        <label for="ctext">What is the problem? (English, Hindi or Hinglish)</label>
+        <textarea id="ctext" placeholder="e.g. paani nahi aa raha subah se" required minlength="3"></textarea>
+        <button class="btn" type="submit">Submit complaint</button>
+        <div id="complaint-error" class="error"></div>
+      </form>
+    </div>
+    <div id="complaint-result"></div>
+  </section>
+
+  <!-- COMPLAINTS -->
+  <section id="tab-complaints">
+    <div class="card">
+      <label for="status-filter">Show</label>
+      <select id="status-filter">
+        <option value="">All statuses</option>
+        <option value="open">Open</option>
+        <option value="assigned">Assigned</option>
+        <option value="in_progress">In progress</option>
+        <option value="resolved">Resolved</option>
+        <option value="closed">Closed</option>
+      </select>
+    </div>
+    <div id="complaint-list"></div>
+  </section>
+
+  <!-- NOTICES -->
+  <section id="tab-notices">
+    <div id="notice-admin" class="card" hidden>
+      <b>Post a notice</b>
+      <label for="draft-note">Rough note (optional): the AI will write the notice for you</label>
+      <div class="inline">
+        <input id="draft-note" placeholder="e.g. water supply off Sunday 10 to 2 for tank cleaning" style="flex:1">
+        <button id="draft-btn" class="btn ghost small" type="button">Draft with AI</button>
+      </div>
+      <div id="draft-msg" class="muted"></div>
+      <form id="notice-form">
+        <label for="n-title">Title</label>
+        <input id="n-title" required minlength="3" maxlength="150">
+        <label for="n-body">Message</label>
+        <textarea id="n-body" required minlength="3" maxlength="3000"></textarea>
+        <label class="inline"><input id="n-urgent" type="checkbox" style="width:auto"> Mark as urgent</label>
+        <button class="btn" type="submit">Post notice</button>
+        <div id="notice-error" class="error"></div>
+      </form>
+    </div>
+    <div id="notice-list"></div>
+  </section>
+
+  <!-- ASK -->
+  <section id="tab-ask">
+    <div id="chat" class="chat">
+      <div class="bubble">Ask me about parking, dues, water supply, visitors, noise hours and other society rules.</div>
+    </div>
+    <div class="card">
+      <form id="chat-form">
+        <input id="question" placeholder="e.g. guest parking ka rule kya hai?" required minlength="3" autocomplete="off">
+        <button class="btn" type="submit">Ask</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- RISK -->
+  <section id="tab-risk">
+    <div class="card">
+      <form id="risk-form">
+        <div class="row">
+          <div><label for="months">Months as resident</label><input id="months" type="number" min="0" value="12" required></div>
+          <div><label for="delay">Average days late</label><input id="delay" type="number" min="0" step="0.1" value="2" required></div>
+        </div>
+        <div class="row">
+          <div><label for="late3">Late payments in last 3</label>
+            <select id="late3"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+          <div><label for="amount">Monthly amount (Rs)</label><input id="amount" type="number" min="1" value="2500" required></div>
+        </div>
+        <div class="row">
+          <div><label for="tenant">Resident type</label>
+            <select id="tenant"><option value="0">Owner</option><option value="1">Tenant</option></select></div>
+          <div><label for="autopay">Auto-pay</label>
+            <select id="autopay"><option value="0">Not set up</option><option value="1">Set up</option></select></div>
+        </div>
+        <button class="btn" type="submit">Check risk</button>
+        <div id="risk-error" class="error"></div>
+      </form>
+    </div>
+    <div id="risk-result"></div>
+  </section>
+
+  <!-- PEOPLE -->
+  <section id="tab-people">
+    <div class="card">
+      <b>Add a person</b>
+      <form id="user-form">
+        <div class="row">
+          <div><label for="u-name">Name</label><input id="u-name" required minlength="2"></div>
+          <div><label for="u-phone">Phone (10 digits)</label><input id="u-phone" type="tel" required></div>
+        </div>
+        <div class="row">
+          <div><label for="u-role">Role</label>
+            <select id="u-role">
+              <option value="resident">Resident</option>
+              <option value="guard">Security guard</option>
+              <option value="admin">Admin</option>
+            </select></div>
+          <div id="u-flat-group"><label for="u-flat">Flat number</label><input id="u-flat" placeholder="e.g. A-101"></div>
+        </div>
+        <button class="btn" type="submit">Add person</button>
+        <div id="user-msg"></div>
+      </form>
+    </div>
+    <div id="user-list"></div>
+  </section>
+</main>
+</div>
+
+<script>
+const $ = (selector) => document.querySelector(selector);
+
+let token = sessionStorage.getItem("token");
+let me = JSON.parse(sessionStorage.getItem("me") || "null");
+
+// Builds an element and sets its text safely (never inserts HTML)
+function el(tag, className, text) {
+  const e = document.createElement(tag);
+  if (className) e.className = className;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function pretty(value) {
+  return String(value).replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+}
+
+function badge(text, level) {
+  const b = el("span", "badge", text);
+  if (level) b.dataset.level = level;
+  return b;
+}
+
+function kv(label, value) {
+  const p = el("div", "kv");
+  p.appendChild(el("b", "", label + ": "));
+  p.appendChild(document.createTextNode(value));
+  return p;
+}
+
+async function api(path, options = {}) {
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers["Authorization"] = "Bearer " + token;
+  const res = await fetch(path, { ...options, headers });
+  let data = null;
+  try { data = await res.json(); } catch (err) { /* no JSON body */ }
+  if (!res.ok) {
+    if (res.status === 401 && token) {
+      logout("Your session ended. Please log in again.");
+      throw new Error("Please log in again.");
+    }
+    if (res.status === 422) throw new Error("Please check the values you entered.");
+    const detail = data && data.detail;
+    throw new Error(typeof detail === "string" ? detail : "Something went wrong (error " + res.status + ").");
+  }
+  return data;
+}
+
+/* ---------- Login ---------- */
+let loginPhone = "";
+
+$("#otp-request-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("#login-msg").textContent = "";
+  loginPhone = $("#phone").value.trim();
+  try {
+    const r = await api("/auth/request-otp", { method: "POST", body: JSON.stringify({ phone: loginPhone }) });
+    $("#otp-request-form").hidden = true;
+    $("#otp-verify-form").hidden = false;
+    $("#otp").focus();
+    const hint = $("#dev-hint");
+    hint.hidden = false;
+    hint.textContent = r.dev_otp ? "Test mode: your OTP is " + r.dev_otp : r.message;
+  } catch (err) {
+    $("#login-msg").textContent = err.message;
+  }
+});
+
+$("#otp-verify-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("#login-msg").textContent = "";
+  try {
+    const r = await api("/auth/verify-otp", { method: "POST", body: JSON.stringify({ phone: loginPhone, otp: $("#otp").value.trim() }) });
+    token = r.token;
+    me = r.user;
+    sessionStorage.setItem("token", token);
+    sessionStorage.setItem("me", JSON.stringify(me));
+    showApp();
+  } catch (err) {
+    $("#login-msg").textContent = err.message;
+  }
+});
+
+function logout(message) {
+  token = null; me = null;
+  sessionStorage.removeItem("token");
+  sessionStorage.removeItem("me");
+  $("#app").hidden = true;
+  $("#login").hidden = false;
+  $("#otp-request-form").hidden = false;
+  $("#otp-verify-form").hidden = true;
+  $("#dev-hint").hidden = true;
+  $("#otp").value = "";
+  $("#login-msg").textContent = message || "";
+}
+$("#logout").addEventListener("click", () => logout(""));
+
+/* ---------- Tabs ---------- */
+function openTab(name) {
+  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll("section").forEach((s) => s.classList.toggle("active", s.id === "tab-" + name));
+  if (name === "complaints") loadComplaints();
+  if (name === "notices") loadNotices();
+  if (name === "people") loadUsers();
+}
+
+document.querySelectorAll("#tabs button").forEach((btn) => {
+  btn.addEventListener("click", () => openTab(btn.dataset.tab));
+});
+
+function showApp() {
+  $("#login").hidden = true;
+  $("#app").hidden = false;
+  $("#who-name").textContent = me.name + " (" + pretty(me.role) + ")";
+  let first = null;
+  document.querySelectorAll("#tabs button").forEach((b) => {
+    const allowed = b.dataset.roles.split(",").includes(me.role);
+    b.hidden = !allowed;
+    if (allowed && !first) first = b.dataset.tab;
+  });
+  $("#complaints-btn").textContent = me.role === "admin" ? "All complaints" : "My complaints";
+  const isAdmin = me.role === "admin";
+  $("#flat-group").hidden = !isAdmin;
+  $("#flat-fixed").hidden = isAdmin;
+  $("#flat-fixed").textContent = me.flat_no ? "Reporting for flat " + me.flat_no : "";
+  $("#notice-admin").hidden = !isAdmin;
+  openTab(first);
+}
+
+/* ---------- Report a complaint ---------- */
+$("#complaint-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const button = e.target.querySelector("button");
+  $("#complaint-error").textContent = "";
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  try {
+    const flat = me.role === "admin" ? $("#flat").value.trim() : (me.flat_no || "-");
+    const c = await api("/complaints", {
+      method: "POST",
+      body: JSON.stringify({ flat_no: flat, text: $("#ctext").value.trim() }),
+    });
+    const card = el("div", "card");
+    const badges = el("div", "badges");
+    badges.appendChild(badge(pretty(c.category)));
+    badges.appendChild(badge(pretty(c.priority) + " priority", c.priority));
+    if (c.needs_immediate_attention) badges.appendChild(badge("Needs immediate attention", "urgent"));
+    card.appendChild(el("b", "", "Complaint #" + c.id + " received"));
+    card.appendChild(badges);
+    if (c.summary_en) card.appendChild(kv("Summary", c.summary_en));
+    card.appendChild(kv("Who will be contacted", c.contact.join(", ")));
+    if (c.duplicate_of) {
+      card.appendChild(el("div", "muted", "This looks like an issue that is already reported (#" + c.duplicate_of + "), so it was linked to it."));
+    }
+    $("#complaint-result").replaceChildren(card);
+    $("#ctext").value = "";
+  } catch (err) {
+    $("#complaint-error").textContent = err.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit complaint";
+  }
+});
+
+/* ---------- Complaints list ---------- */
+async function loadComplaints() {
+  const list = $("#complaint-list");
+  const status = $("#status-filter").value;
+  list.replaceChildren(el("div", "muted", "Loading..."));
+  try {
+    const items = await api("/complaints" + (status ? "?status=" + encodeURIComponent(status) : ""));
+    if (!items.length) { list.replaceChildren(el("div", "muted", "No complaints found.")); return; }
+    list.replaceChildren(...items.map(complaintCard));
+  } catch (err) {
+    list.replaceChildren(el("div", "error", err.message));
+  }
+}
+
+function complaintCard(c) {
+  const card = el("div", "card");
+  const badges = el("div", "badges");
+  badges.appendChild(badge("#" + c.id));
+  badges.appendChild(badge("Flat " + c.flat_no));
+  badges.appendChild(badge(pretty(c.admin_override_category || c.category)));
+  badges.appendChild(badge(pretty(c.priority), c.priority));
+  if (c.report_count > 1) badges.appendChild(badge("Reported by " + c.report_count + " residents", "high"));
+  if (c.needs_immediate_attention) badges.appendChild(badge("Immediate attention", "urgent"));
+  card.appendChild(badges);
+  card.appendChild(el("div", "", c.text));
+  if (c.summary_en) card.appendChild(kv("Summary", c.summary_en));
+  card.appendChild(kv("Contact", c.contact.join(", ")));
+
+  if (me.role !== "admin") {
+    card.appendChild(kv("Status", pretty(c.status)));
+    return card;
+  }
+  const label = el("label", "", "Status");
+  const select = el("select");
+  ["open", "assigned", "in_progress", "resolved", "closed"].forEach((s) => {
+    const o = el("option", "", pretty(s));
+    o.value = s;
+    if (s === c.status) o.selected = true;
+    select.appendChild(o);
+  });
+  const note = el("div", "muted");
+  select.addEventListener("change", async () => {
+    note.textContent = "Saving...";
+    try {
+      await api("/complaints/" + c.id, { method: "PATCH", body: JSON.stringify({ status: select.value }) });
+      note.textContent = "Saved.";
+    } catch (err) {
+      note.textContent = err.message;
+    }
+  });
+  card.appendChild(label);
+  card.appendChild(select);
+  card.appendChild(note);
+  return card;
+}
+$("#status-filter").addEventListener("change", loadComplaints);
+
+/* ---------- Notices ---------- */
+async function loadNotices() {
+  const list = $("#notice-list");
+  list.replaceChildren(el("div", "muted", "Loading..."));
+  try {
+    const items = await api("/notices");
+    if (!items.length) { list.replaceChildren(el("div", "muted", "No notices yet.")); return; }
+    list.replaceChildren(...items.map(noticeCard));
+  } catch (err) {
+    list.replaceChildren(el("div", "error", err.message));
+  }
+}
+
+function noticeCard(n) {
+  const card = el("div", "card");
+  const badges = el("div", "badges");
+  if (n.is_urgent) badges.appendChild(badge("Urgent", "urgent"));
+  badges.appendChild(badge(new Date(n.created_at + "Z").toLocaleDateString()));
+  card.appendChild(badges);
+  card.appendChild(el("b", "", n.title));
+  card.appendChild(el("div", "body-text", n.body));
+  if (me.role === "admin") {
+    const del = el("button", "btn ghost small", "Delete");
+    del.type = "button";
+    del.addEventListener("click", async () => {
+      if (!confirm("Delete this notice?")) return;
+      try { await api("/notices/" + n.id, { method: "DELETE" }); loadNotices(); }
+      catch (err) { alert(err.message); }
+    });
+    card.appendChild(del);
+  }
+  return card;
+}
+
+$("#draft-btn").addEventListener("click", async () => {
+  const note = $("#draft-note").value.trim();
+  const msg = $("#draft-msg");
+  if (note.length < 3) { msg.textContent = "Type a rough note first."; return; }
+  msg.textContent = "Drafting...";
+  try {
+    const d = await api("/notices/draft", { method: "POST", body: JSON.stringify({ text: note }) });
+    $("#n-title").value = d.title;
+    $("#n-body").value = d.body_hi ? d.body_en + "\n\n" + d.body_hi : d.body_en;
+    msg.textContent = "Draft ready. Please read and edit it before posting.";
+  } catch (err) {
+    msg.textContent = err.message;
+  }
+});
+
+$("#notice-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("#notice-error").textContent = "";
+  try {
+    await api("/notices", {
+      method: "POST",
+      body: JSON.stringify({ title: $("#n-title").value.trim(), body: $("#n-body").value.trim(), is_urgent: $("#n-urgent").checked }),
+    });
+    $("#n-title").value = ""; $("#n-body").value = ""; $("#n-urgent").checked = false;
+    $("#draft-note").value = ""; $("#draft-msg").textContent = "";
+    loadNotices();
+  } catch (err) {
+    $("#notice-error").textContent = err.message;
+  }
+});
+
+/* ---------- Ask the rules ---------- */
+$("#chat-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = $("#question");
+  const question = input.value.trim();
+  if (!question) return;
+  const chat = $("#chat");
+  chat.appendChild(el("div", "bubble me", question));
+  const reply = el("div", "bubble", "Thinking...");
+  chat.appendChild(reply);
+  input.value = "";
+  reply.scrollIntoView({ behavior: "smooth", block: "end" });
+  try {
+    const r = await api("/chat", { method: "POST", body: JSON.stringify({ question }) });
+    reply.textContent = r.answer;
+    if (!r.answered_from_documents) reply.classList.add("refused");
+    if (r.sources && r.sources.length) {
+      const details = el("details");
+      details.appendChild(el("summary", "", "Sources"));
+      r.sources.forEach((s) => details.appendChild(el("div", "", s.source + " (match " + s.score + "): " + s.text)));
+      reply.appendChild(details);
+    }
+  } catch (err) {
+    reply.textContent = "Sorry, I could not answer that. " + err.message;
+    reply.classList.add("refused");
+  }
+});
+
+/* ---------- Dues risk ---------- */
+$("#risk-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("#risk-error").textContent = "";
+  try {
+    const r = await api("/dues/risk", {
+      method: "POST",
+      body: JSON.stringify({
+        months_as_resident: Number($("#months").value),
+        avg_delay_days: Number($("#delay").value),
+        late_in_last_3: Number($("#late3").value),
+        is_tenant: Number($("#tenant").value),
+        amount: Number($("#amount").value),
+        has_autopay: Number($("#autopay").value),
+      }),
+    });
+    const pct = Math.round(r.late_payment_probability * 100);
+    const card = el("div", "card");
+    const badges = el("div", "badges");
+    badges.appendChild(badge(pretty(r.risk_level) + " risk", r.risk_level));
+    card.appendChild(badges);
+    card.appendChild(el("div", "", "Chance of paying late: " + pct + "%"));
+    const bar = el("div", "bar");
+    const fill = el("div");
+    fill.style.width = pct + "%";
+    bar.appendChild(fill);
+    card.appendChild(bar);
+    card.appendChild(kv("Suggested action", r.suggested_action));
+    card.appendChild(el("div", "muted", "Based on a model trained on synthetic data, so treat it as a demo."));
+    $("#risk-result").replaceChildren(card);
+  } catch (err) {
+    $("#risk-error").textContent = err.message;
+  }
+});
+
+/* ---------- People (admin) ---------- */
+$("#u-role").addEventListener("change", () => {
+  $("#u-flat-group").hidden = $("#u-role").value !== "resident";
+});
+
+async function loadUsers() {
+  const list = $("#user-list");
+  list.replaceChildren(el("div", "muted", "Loading..."));
+  try {
+    const users = await api("/users");
+    list.replaceChildren(...users.map(userCard));
+  } catch (err) {
+    list.replaceChildren(el("div", "error", err.message));
+  }
+}
+
+function userCard(u) {
+  const card = el("div", "card");
+  const badges = el("div", "badges");
+  badges.appendChild(badge(pretty(u.role)));
+  if (u.flat_no) badges.appendChild(badge("Flat " + u.flat_no));
+  badges.appendChild(badge(u.is_active ? "Active" : "Inactive", u.is_active ? "low" : "high"));
+  card.appendChild(badges);
+  card.appendChild(el("b", "", u.name));
+  card.appendChild(el("div", "muted", u.phone));
+  if (u.id !== me.id) {
+    const toggle = el("button", "btn ghost small", u.is_active ? "Deactivate" : "Activate");
+    toggle.type = "button";
+    toggle.style.marginTop = "8px";
+    toggle.addEventListener("click", async () => {
+      try { await api("/users/" + u.id, { method: "PATCH", body: JSON.stringify({ is_active: !u.is_active }) }); loadUsers(); }
+      catch (err) { alert(err.message); }
+    });
+    card.appendChild(toggle);
+  }
+  return card;
+}
+
+$("#user-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msg = $("#user-msg");
+  msg.className = ""; msg.textContent = "";
+  try {
+    const role = $("#u-role").value;
+    await api("/users", {
+      method: "POST",
+      body: JSON.stringify({
+        name: $("#u-name").value.trim(),
+        phone: $("#u-phone").value.trim(),
+        role,
+        flat_no: role === "resident" ? $("#u-flat").value.trim() : null,
+      }),
+    });
+    msg.className = "ok"; msg.textContent = "Added.";
+    $("#u-name").value = ""; $("#u-phone").value = ""; $("#u-flat").value = "";
+    loadUsers();
+  } catch (err) {
+    msg.className = "error"; msg.textContent = err.message;
+  }
+});
+
+/* ---------- Start ---------- */
+if (token && me) {
+  // Check the saved login is still valid before showing the app
+  api("/auth/me")
+    .then((user) => { me = user; sessionStorage.setItem("me", JSON.stringify(me)); showApp(); })
+    .catch(() => { /* api() already sent the person back to the login screen */ });
+}
+</script>
+</body>
+</html>
